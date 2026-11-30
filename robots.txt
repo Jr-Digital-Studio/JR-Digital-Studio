@@ -1,13 +1,9 @@
 User-agent: *
 Allow: /
 
-# AI Content Signals
-Content-Signal: ai-train=allow, search=allow, ai-input=allow
-
 # Private Admin files
 Disallow: /admin.html
 Disallow: /admin.js
-Disallow: /works-data.json
 
 # Sitemap Location
 Sitemap: https://www.jrdigitalstudios.com/sitemap.xml
