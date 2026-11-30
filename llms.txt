@@ -1,18 +1,44 @@
-# JR Digital Studio - AI Agent Summary
+# JR Digital Studio
 
-JR Digital Studio is a premium digital marketing, web development, and graphic design agency based in Mehsana, Gujarat, India. 
+> JR Digital Studio is a 360° digital marketing, web design, branding, printing, and e-commerce management agency based in Mehsana, Gujarat, India, serving local businesses across Gujarat as well as clients across India and worldwide.
+
+## Key Pages
+- [Home](https://www.jrdigitalstudios.com/): Overview of JR Digital Studio, featured clients, and core offerings
+- [Services](https://www.jrdigitalstudios.com/services.html): Detailed breakdown of web design, branding, social media, local SEO, print media, e-commerce, and paid ads
+- [Packages & Pricing](https://www.jrdigitalstudios.com/packages.html): Transparent pricing for Social Media Marketing, Brochure Design, and E-Commerce Management
+- [Our Work / Portfolio](https://www.jrdigitalstudios.com/our-work.html): Real client websites, ad creatives, and branding projects
+- [Reels & Video Portfolio](https://www.jrdigitalstudios.com/reels.html): Promotional Instagram Reels, event recaps, and motion graphics edits
+- [Insights & Blog](https://www.jrdigitalstudios.com/insights.html): Digital marketing guides, SEO tips, and branding articles
+- [FAQs](https://www.jrdigitalstudios.com/faq.html): Answers to common questions on ads, SEO, websites, social media, and e-commerce
+- [Contact](https://www.jrdigitalstudios.com/contact.html): Inquiry form, WhatsApp/phone contact, business hours, and Mehsana location map
 
 ## Core Services
-- Custom Website Development & SEO (Local and Global)
-- Meta Ads & Google Ads for Lead Generation
-- Social Media Management & 30-Day Content Strategies
-- Graphic Design (Logo, Brochures, Pamphlets)
-- Instagram Reels & Video Editing
-- 3D Architectural & Interior Visualization
+- **Website Design & Development:** Custom, mobile-first, SEO-ready business websites and lead capture setups
+- **Social Media Marketing & Reels:** Monthly content calendars, graphic posts, Instagram Reels & YouTube Shorts editing, and account management
+- **Meta Ads & Google Ads (PPC):** Lead generation, conversion tracking, retargeting, and performance marketing campaigns
+- **Local & On-Page SEO:** Google Business Profile optimization, local keyword targeting, technical SEO, and analytics setup
+- **E-Commerce Account Management:** Seller onboarding, product listing, keyword SEO, A+ content, and sponsored PPC ads for Amazon, Flipkart, Meesho, and Myntra
+- **Graphic Design, Brochures & Printing:** Custom logos, brand identity, multi-page company brochures (2–10+ pages), pamphlets, visiting cards, banners, invitation cards, custom T-shirts, and mugs
+
+## Pricing Highlights (INR)
+- **Social Media Marketing Packages:** Starting at ₹7,299/month (Starter), ₹11,999/month (Professional), and ₹17,999/month (Enterprise)
+- **Brochure Design Packages:** Starting at ₹700 (2 Pages) up to ₹2,200 (10 Pages)
+- **E-Commerce Management Packages:** Starting at ₹5,500/month (1 Platform), ₹9,999/month (2 Platforms), and ₹14,999/month (3 Platforms)
+
+## Featured Clients & Work
+- **Hare Krishna Cab Services** (https://harekrishnacabservices.com): Commercial website, lead integration, Google & Meta Ads, and route creatives
+- **MAVMITO Wellness:** Product comparison ads and social media creatives for Herbal Multivitamin Gummies
+- **Kairali Thunders Penrith:** Tournament posters, sponsor graphics, team reveals, and cinematic recap Reels
+- **Rural View Dental, Nutrii With Neha, Jiya Finserv & Gain Home Loans:** Healthcare, wellness, and financial social media branding
+
+## Service Areas
+Mehsana, Ahmedabad, Gandhinagar, Patan, Palanpur, Unjha, Sidhpur, Visnagar, Himmatnagar, Kalol, North & Central Gujarat, Pan-India, and remote international clients.
 
 ## Contact Details
-- Phone / WhatsApp: +91 83201 46648 or +91 87991 70861
-- Email: jrdigitalstudio8@gmail.com
-- Location: Mehsana, Gujarat, India
-
-We build fast, SEO-optimized, and visually stunning digital assets for local businesses.
+- **Website:** https://www.jrdigitalstudios.com/
+- **Phone / WhatsApp:** +91 83201 46648 | +91 87991 70861
+- **Email:** jrdigitalstudio8@gmail.com
+- **Location:** Mehsana, Gujarat 384002, India
+- **Instagram:** https://www.instagram.com/jr_digital_studio_
+- **LinkedIn:** https://www.linkedin.com/company/jr-digital-studio
+- **Business Hours:** Mon–Sat 9:00 AM – 8:00 PM IST, Sun 10:00 AM – 5:00 PM IST
