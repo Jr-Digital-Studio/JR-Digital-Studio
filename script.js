@@ -72,46 +72,48 @@ function initNavbarScroll() {
   });
 }
 
-// Work Portfolio - Load from JSON (LIVE GITHUB SERVER SE)
+// Work Portfolio - Load from JSON (Only on Home & Our Work pages)
 async function loadWorks() {
-  const grid = document.querySelector('.work-grid');
+  // Skip reelsGrid and insightsGrid so they don't get overwritten with portfolio cards
+  const portfolioGrid = document.getElementById('portfolioGrid');
+  const homeWorkGrid = !portfolioGrid && !document.getElementById('reelsGrid') && !document.getElementById('insightsGrid')
+    ? document.querySelector('.work-grid')
+    : null;
+  const grid = portfolioGrid || homeWorkGrid;
   if (!grid) return;
+
+  const isHomePreview = Boolean(homeWorkGrid);
 
   try {
     const cacheBuster = new Date().getTime();
-    // Cache blocker added here
     const res = await fetch(`works-data.json?v=${cacheBuster}`, { cache: "no-store" });
     const data = await res.json();
     let works = data.works || [];
-    
-    // AUTOMATIC GROUPING LOGIC: Same client wale posts ek sath aayenge
-    works.sort((a, b) => {
-      const nameA = a.clientName || a.title || "";
-      const nameB = b.clientName || b.title || "";
-      return nameA.localeCompare(nameB);
-    });
-    
-    renderWorks(works, grid);
-    initFilters(works);
-  } catch (e) {
-    console.error("Live fetch failed:", e);
-    const stored = localStorage.getItem('jr_works');
-    let works;
-    if (stored) {
-      works = JSON.parse(stored);
-    } else {
-      works = getSampleWorks();
-    }
-    
-    // Backup/Local data ke liye bhi same sorting
+
+    // Group same-client posts together
     works.sort((a, b) => {
       const nameA = a.clientName || a.title || "";
       const nameB = b.clientName || b.title || "";
       return nameA.localeCompare(nameB);
     });
 
-    renderWorks(works, grid);
-    initFilters(works);
+    const displayWorks = isHomePreview ? works.slice(0, 6) : works;
+    renderWorks(displayWorks, grid);
+    if (!isHomePreview) initFilters(works);
+  } catch (e) {
+    console.error("Live fetch failed:", e);
+    const stored = localStorage.getItem('jr_works');
+    let works = stored ? JSON.parse(stored) : getSampleWorks();
+
+    works.sort((a, b) => {
+      const nameA = a.clientName || a.title || "";
+      const nameB = b.clientName || b.title || "";
+      return nameA.localeCompare(nameB);
+    });
+
+    const displayWorks = isHomePreview ? works.slice(0, 6) : works;
+    renderWorks(displayWorks, grid);
+    if (!isHomePreview) initFilters(works);
   }
 }
 
@@ -126,7 +128,7 @@ function getSampleWorks() {
   ];
 }
 
-// Render Works 
+// Render Works
 function renderWorks(works, grid) {
   if (!grid) return;
   grid.innerHTML = '';
@@ -134,24 +136,23 @@ function renderWorks(works, grid) {
     const card = document.createElement('div');
     card.className = 'work-card reveal';
     card.dataset.category = w.category;
-    const kwords = (w.keywords||[]).slice(0,4).map(k=>`<span class="work-keyword">#${k}</span>`).join('');
-    
-    const altText = w.imageAltText || w.title || "JR Digital Studio Portfolio Work";
-    
+    const kwords = (w.keywords || []).slice(0, 3).map(k => `<span class="work-keyword">#${k}</span>`).join('');
+    const altText = (w.imageAltText || w.title || "JR Digital Studio Portfolio Work").replace(/"/g, '&quot;');
+
     card.innerHTML = `
       <div class="work-img" style="background-color: #F8F9FA;">
         ${w.image ? `<img src="${w.image}" alt="${altText}" loading="lazy" style="width:100%; height:100%; object-fit:contain;">` : `<span style="font-size:52px; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">${w.emoji || '🎨'}</span>`}
         <div class="work-overlay">
           <div class="work-overlay-text">
             <div style="font-size:14px;font-weight:800">${w.title}</div>
-            <span style="font-size:12px;opacity:0.8">${(w.caption||w.description||'').substring(0,80)}${(w.caption||w.description||'').length>80?'...':''}</span>
+            <span style="font-size:12px;opacity:0.8">${(w.caption || w.description || '').substring(0, 80)}${(w.caption || w.description || '').length > 80 ? '...' : ''}</span>
           </div>
         </div>
       </div>
       <div class="work-info">
         <span class="work-tag">${w.categoryLabel}</span>
         <h4>${w.title}</h4>
-        ${w.caption ? `<p class="work-caption">${w.caption.substring(0,90)}${w.caption.length>90?'...':''}</p>` : ''}
+        ${w.caption ? `<p class="work-caption">${w.caption.substring(0, 90)}${w.caption.length > 90 ? '...' : ''}</p>` : ''}
         ${kwords ? `<div class="work-keywords">${kwords}</div>` : ''}
       </div>
     `;
@@ -162,7 +163,7 @@ function renderWorks(works, grid) {
 
 function initFilters(works) {
   const btns = document.querySelectorAll('.filter-btn');
-  const grid = document.querySelector('.work-grid');
+  const grid = document.getElementById('portfolioGrid') || document.querySelector('.work-grid');
   if (!btns.length || !grid) return;
 
   btns.forEach(btn => {
@@ -180,7 +181,7 @@ function initFilters(works) {
   });
 }
 
-// Reels & Shorts - Load from JSON 
+// Reels & Shorts - Legacy container support
 async function loadReels() {
   const reelsGrid = document.querySelector('.reels-grid');
   if (!reelsGrid) return;
@@ -190,7 +191,6 @@ async function loadReels() {
     const res = await fetch(`works-data.json?v=${cacheBuster}`, { cache: "no-store" });
     const data = await res.json();
     const reels = data.reels || [];
-    
     renderReels(reels, reelsGrid);
   } catch (e) {
     console.error("Reels fetch failed:", e);
@@ -207,7 +207,7 @@ function renderReels(reels, grid) {
       <div class="reel-info" style="padding:20px; background:white; border-radius:var(--radius-lg); box-shadow:var(--shadow);">
         <h4 style="margin-bottom:10px; font-size:16px;">${r.title}</h4>
         <p style="font-size:13px; color:var(--text-light); margin-bottom:15px;">📅 ${r.date}</p>
-        <a href="${r.embedUrl}" target="_blank" class="pkg-btn" style="display:inline-block; background:var(--primary); color:white; padding:8px 16px; border-radius:8px; text-decoration:none; font-weight:700; font-size:13px;">
+        <a href="${r.embedUrl}" target="_blank" rel="noopener noreferrer" class="pkg-btn" style="display:inline-block; background:var(--primary); color:white; padding:8px 16px; border-radius:8px; text-decoration:none; font-weight:700; font-size:13px;">
           Watch on Instagram →
         </a>
       </div>
@@ -217,7 +217,7 @@ function renderReels(reels, grid) {
   initReveal();
 }
 
-// Insights / Blogs - Load from JSON (NEW)
+// Insights / Blogs - Legacy container support
 async function loadInsights() {
   const insightsGrid = document.querySelector('.insights-grid');
   if (!insightsGrid) return;
@@ -227,7 +227,6 @@ async function loadInsights() {
     const res = await fetch(`works-data.json?v=${cacheBuster}`, { cache: "no-store" });
     const data = await res.json();
     const blogs = data.blogs || [];
-    
     renderInsights(blogs, insightsGrid);
   } catch (e) {
     console.error("Insights fetch failed:", e);
@@ -237,7 +236,7 @@ async function loadInsights() {
 function renderInsights(blogs, grid) {
   if (!grid) return;
   grid.innerHTML = '';
-    blogs.forEach(b => {
+  blogs.forEach(b => {
     const card = document.createElement('div');
     card.className = 'insight-card reveal';
     card.innerHTML = `
@@ -247,7 +246,7 @@ function renderInsights(blogs, grid) {
         <p style="font-size:14px; color:var(--text-light); margin-bottom:20px; line-height:1.6;">${b.description.substring(0, 120)}...</p>
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="font-size:12px; color:var(--text-light);">📅 ${b.date}</span>
-          ${b.instagramUrl ? `<a href="${b.instagramUrl}" target="_blank" style="font-size:13px; font-weight:700; color:var(--primary); text-decoration:none;">Read More →</a>` : ''}
+          ${b.instagramUrl ? `<a href="${b.instagramUrl}" target="_blank" rel="noopener noreferrer" style="font-size:13px; font-weight:700; color:var(--primary); text-decoration:none;">Read More →</a>` : ''}
         </div>
       </div>
     `;
@@ -264,26 +263,31 @@ async function loadPackages() {
   const eco2Grid = document.getElementById('ecommerce2Grid');
   const eco3Grid = document.getElementById('ecommerce3Grid');
 
+  if (!grid && !brochureGrid && !eco1Grid && !eco2Grid && !eco3Grid) return;
+
   try {
     const cacheBuster = new Date().getTime();
     const res = await fetch(`works-data.json?v=${cacheBuster}`, { cache: "no-store" });
     const data = await res.json();
     let packages = data.packages || [];
-    let brochurePackages = data.brochurePackages || []; 
+    let brochurePackages = data.brochurePackages || [];
     let eco1 = data.ecommerce1Platform || [];
     let eco2 = data.ecommerce2Platforms || [];
     let eco3 = data.ecommerce3Platforms || [];
-    
+
     let userSymbol = '₹';
     let conversionRate = 1;
-    
+
     try {
-      const locRes = await fetch('https://ipapi.co/json/');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const locRes = await fetch('https://ipapi.co/json/', { signal: controller.signal });
+      clearTimeout(timeoutId);
       const locData = await locRes.json();
       const country = locData.country_code;
 
-      if (['US', 'CA'].includes(country)) { userSymbol = '$'; conversionRate = 0.0545; } 
-      else if (['GB'].includes(country)) { userSymbol = '£'; conversionRate = 0.0454; } 
+      if (['US', 'CA'].includes(country)) { userSymbol = '$'; conversionRate = 0.0545; }
+      else if (['GB'].includes(country)) { userSymbol = '£'; conversionRate = 0.0454; }
       else if (['AE'].includes(country)) { userSymbol = 'AED '; conversionRate = 0.218; }
       else if (['SA'].includes(country)) { userSymbol = 'SAR '; conversionRate = 0.218; }
       else if (['QA'].includes(country)) { userSymbol = 'QAR '; conversionRate = 0.218; }
@@ -295,13 +299,16 @@ async function loadPackages() {
       else if (['JP'].includes(country)) { userSymbol = '¥'; conversionRate = 8.18; }
       else if (['MY'].includes(country)) { userSymbol = 'RM '; conversionRate = 0.272; }
       else if (['ZA'].includes(country)) { userSymbol = 'R '; conversionRate = 0.909; }
-    } catch(e) {
-      console.log("Location check failed, showing Default INR");
+    } catch (e) {
+      // Fallback to default INR
     }
 
     const convertList = (list) => list.map(pkg => {
-      const basePrice = parseInt(pkg.price.toString().replace(/,/g, ''));
-      let newPrice = Math.round(basePrice * conversionRate);
+      const basePrice = parseInt(pkg.price.toString().replace(/,/g, ''), 10);
+      if (isNaN(basePrice)) {
+        return { ...pkg, convertedPrice: pkg.price, symbol: '' };
+      }
+      const newPrice = Math.round(basePrice * conversionRate);
       return { ...pkg, convertedPrice: newPrice.toLocaleString(), symbol: userSymbol };
     });
 
@@ -310,9 +317,9 @@ async function loadPackages() {
     eco1 = convertList(eco1);
     eco2 = convertList(eco2);
     eco3 = convertList(eco3);
-    
+
     if (grid) renderPackages(packages, grid);
-    if (brochureGrid) renderPackages(brochurePackages, brochureGrid); 
+    if (brochureGrid) renderPackages(brochurePackages, brochureGrid);
     if (eco1Grid) renderPackages(eco1, eco1Grid);
     if (eco2Grid) renderPackages(eco2, eco2Grid);
     if (eco3Grid) renderPackages(eco3, eco3Grid);
@@ -321,7 +328,7 @@ async function loadPackages() {
   } catch (e) {
     const stored = localStorage.getItem('jr_packages');
     if (stored) {
-      const packagesData = JSON.parse(stored);
+      const packagesData = JSON.parse(stored).map(p => ({ ...p, symbol: '₹' }));
       if (grid) renderPackages(packagesData, grid);
       renderCompareTable(packagesData);
     }
@@ -337,14 +344,14 @@ function renderPackages(packages, grid) {
     card.innerHTML = `
       ${pkg.featured ? '<span class="featured-badge">⭐ POPULAR</span>' : ''}
       <div class="pkg-name">${pkg.name}</div>
-      <div class="pkg-price"><sup>${pkg.symbol}</sup>${pkg.convertedPrice || pkg.price}</div>
+      <div class="pkg-price"><sup>${pkg.symbol || '₹'}</sup>${pkg.convertedPrice || pkg.price}</div>
       <div class="pkg-duration">${pkg.duration}</div>
       <div class="pkg-divider"></div>
       <ul class="pkg-features">
         ${pkg.features.map(f => `<li>${f}</li>`).join('')}
       </ul>
-      <a href="https://wa.me/918320146648?text=Hi!%20I'm%20interested%20in%20the%20${encodeURIComponent(pkg.name)}%20Package" 
-         target="_blank" class="pkg-btn">Get Started →</a>
+      <a href="https://wa.me/918320146648?text=Hi!%20I'm%20interested%20in%20the%20${encodeURIComponent(pkg.name)}%20Package"
+         target="_blank" rel="noopener noreferrer" class="pkg-btn">Get Started →</a>
     `;
     grid.appendChild(card);
   });
@@ -361,15 +368,15 @@ function renderCompareTable(packages) {
     });
   });
 
-  let headCols = packages.map((pkg, i) => {
+  const headCols = packages.map(pkg => {
     const isFeatured = pkg.featured;
     return `<th style="padding:16px 20px;text-align:center;color:white;font-family:'Raleway',sans-serif;font-size:14px;font-weight:900;${isFeatured ? 'background:var(--primary-dark)' : ''}">
       ${pkg.name}${isFeatured ? ' ⭐' : ''}
     </th>`;
   }).join('');
 
-  let featureRows = allFeatures.map(feature => {
-    let cols = packages.map((pkg, i) => {
+  const featureRows = allFeatures.map(feature => {
+    const cols = packages.map(pkg => {
       const has = (pkg.features || []).includes(feature);
       const isFeatured = pkg.featured;
       return `<td style="padding:14px 20px;text-align:center;${isFeatured ? 'background:rgba(0,87,255,0.03);' : ''}${has ? 'color:var(--primary);font-weight:700' : 'color:var(--text-light)'}">
@@ -382,16 +389,16 @@ function renderCompareTable(packages) {
     </tr>`;
   }).join('');
 
-  let priceRow = packages.map((pkg, i) => {
+  const priceRow = packages.map(pkg => {
     return `<td style="padding:18px 20px;text-align:center;font-family:'Raleway',sans-serif;font-weight:900;font-size:20px;color:var(--primary);${pkg.featured ? 'background:rgba(0,87,255,0.03)' : ''}">
-      ${pkg.symbol}${pkg.convertedPrice || pkg.price}<span style="font-size:12px;font-weight:600;color:var(--text-light)">/${pkg.duration.replace('per ','')}</span>
+      ${pkg.symbol || '₹'}${pkg.convertedPrice || pkg.price}<span style="font-size:12px;font-weight:600;color:var(--text-light)">/${pkg.duration.replace('per ', '')}</span>
     </td>`;
   }).join('');
 
-  let btnRow = packages.map(pkg => {
+  const btnRow = packages.map(pkg => {
     return `<td style="padding:14px 20px;text-align:center;${pkg.featured ? 'background:rgba(0,87,255,0.03)' : ''}">
       <a href="https://wa.me/918320146648?text=Hi!%20I'm%20interested%20in%20the%20${encodeURIComponent(pkg.name)}%20Package"
-         target="_blank"
+         target="_blank" rel="noopener noreferrer"
          style="display:inline-block;background:${pkg.featured ? 'var(--primary)' : 'var(--off-white)'};color:${pkg.featured ? 'white' : 'var(--primary)'};padding:9px 20px;border-radius:9px;text-decoration:none;font-weight:800;font-size:13px;font-family:'Raleway',sans-serif">
         Get Started →
       </a>
@@ -425,7 +432,7 @@ function renderCompareTable(packages) {
 function initContactForm() {
   const form = document.querySelector('#contactForm');
   if (!form) return;
-  
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('.form-submit');
@@ -434,7 +441,7 @@ function initContactForm() {
     btn.disabled = true;
 
     const formData = new FormData(form);
-    formData.append("access_key", "d080bcad-29d3-49c3-b8fb-c7e42b563e74"); 
+    formData.append("access_key", "d080bcad-29d3-49c3-b8fb-c7e42b563e74");
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -464,7 +471,7 @@ function initContactForm() {
 // Counter Animation
 function animateCounters() {
   document.querySelectorAll('.stat-num').forEach(el => {
-    const target = parseInt(el.dataset.target || el.textContent.replace(/\D/g, ''));
+    const target = parseInt(el.dataset.target || el.textContent.replace(/\D/g, ''), 10);
     const suffix = el.textContent.replace(/[\d,]/g, '');
     let current = 0;
     const duration = 2000;
@@ -484,8 +491,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initReveal();
   initNavbarScroll();
   loadWorks();
-  loadReels();      
-  loadInsights();    
+  loadReels();
+  loadInsights();
   loadPackages();
   initContactForm();
 
